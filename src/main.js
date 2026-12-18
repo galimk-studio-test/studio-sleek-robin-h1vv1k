@@ -1,30 +1,53 @@
 import './styles.css';
 
-const heading = document.querySelector('h1');
+const panels = {
+  loading: document.querySelector('#loading-state'),
+  empty: document.querySelector('#empty-state'),
+  error: document.querySelector('#error-state'),
+  stale: document.querySelector('#stale-state'),
+  data: document.querySelector('#data-state')
+};
 
-function reapplyThemeColors() {
-  if (!heading) return;
-  heading.style.color = getComputedStyle(document.documentElement)
-    .getPropertyValue('--brand-blue')
-    .trim();
+function showState(state) {
+  for (const [name, panel] of Object.entries(panels)) {
+    panel.classList.toggle('is-visible', name === state);
+  }
 }
 
-// CSS handles the static surface; reapply the computed accent on runtime theme changes.
+function applyThemeColors() {
+  const heading = document.querySelector('.heading');
+  heading.style.color = getComputedStyle(document.documentElement).getPropertyValue('--brand-green').trim();
+}
+
+showState('loading');
+showState('data');
+applyThemeColors();
+
 const colorScheme = window.matchMedia('(prefers-color-scheme: dark)');
 if (typeof colorScheme.addEventListener === 'function') {
-  colorScheme.addEventListener('change', reapplyThemeColors);
-} else {
-  colorScheme.addListener(reapplyThemeColors);
+  colorScheme.addEventListener('change', applyThemeColors);
+} else if (typeof colorScheme.addListener === 'function') {
+  colorScheme.addListener(applyThemeColors);
 }
 
-const themeObserver = new MutationObserver(reapplyThemeColors);
-themeObserver.observe(document.documentElement, {
-  attributes: true,
-  attributeFilter: ['data-theme'],
-});
-reapplyThemeColors();
+const themeObserver = new MutationObserver(applyThemeColors);
+themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
-// No entity context is relevant for this static heading-only widget.
-if (typeof window.fdc3 !== 'undefined') {
-  // FDC3 is available, but there is no context to listen for or broadcast.
+function initFdc3() {
+  if (typeof window.fdc3 === 'undefined') return;
+
+  try {
+    window.fdc3.addContextListener('fdc3.instrument', (context) => {
+      try {
+        // This heading is static and does not represent instrument context.
+        void context;
+      } catch {
+        // Preserve widget availability if context handling fails.
+      }
+    });
+  } catch {
+    // FDC3 is optional in preview and standalone contexts.
+  }
 }
+
+initFdc3();

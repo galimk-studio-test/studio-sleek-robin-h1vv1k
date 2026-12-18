@@ -4,12 +4,21 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#ffffff" />
-    <title>Studio One</title>
+    <title>Recovered</title>
   </head>
   <body>
-    <main id="widget" aria-label="Studio One widget">
-      <h1>Studio One</h1>
+    <main id="widget" aria-label="Recovered widget">
+      <header class="widget-header"></header>
+      <section class="widget-body" aria-live="polite">
+        <div id="loading-state" class="state-panel" role="status" aria-label="Loading"></div>
+        <div id="empty-state" class="state-panel" role="status">Nothing to show yet.</div>
+        <div id="error-state" class="state-panel" role="alert">The widget could not be displayed.</div>
+        <div id="stale-state" class="state-panel" role="status">Content may be out of date.</div>
+        <div id="data-state" class="state-panel">
+          <h1 class="heading">Recovered</h1>
+        </div>
+      </section>
     </main>
-    <script type="module" src="./src/main.js"></script>
+    <script type="module" src="/src/main.js"></script>
   </body>
 </html>
