@@ -3,22 +3,28 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#ffffff" />
-    <title>Recovered</title>
+    <title>Restored</title>
   </head>
   <body>
-    <main id="widget" aria-label="Recovered widget">
-      <header class="widget-header"></header>
-      <section class="widget-body" aria-live="polite">
-        <div id="loading-state" class="state-panel" role="status" aria-label="Loading"></div>
-        <div id="empty-state" class="state-panel" role="status">Nothing to show yet.</div>
-        <div id="error-state" class="state-panel" role="alert">The widget could not be displayed.</div>
-        <div id="stale-state" class="state-panel" role="status">Content may be out of date.</div>
-        <div id="data-state" class="state-panel">
-          <h1 class="heading">Recovered</h1>
-        </div>
-      </section>
-    </main>
+    <div id="widget">
+      <main class="body" aria-label="Widget content">
+        <section class="state-panel loading-panel" data-state="loading" aria-live="polite">
+          <div class="skeleton" aria-hidden="true"></div>
+        </section>
+        <section class="state-panel empty-panel" data-state="empty" aria-live="polite">
+          <h1 class="heading">Restored</h1>
+        </section>
+        <section class="state-panel error-panel" data-state="error" aria-live="polite">
+          <h1 class="heading">Restored</h1>
+        </section>
+        <section class="state-panel stale-panel" data-state="stale" aria-live="polite">
+          <h1 class="heading">Restored</h1>
+        </section>
+        <section class="state-panel data-panel" data-state="data">
+          <h1 class="heading">Restored</h1>
+        </section>
+      </main>
+    </div>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

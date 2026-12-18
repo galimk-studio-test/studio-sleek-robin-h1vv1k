@@ -1,12 +1,8 @@
 import './styles.css';
 
-const panels = {
-  loading: document.querySelector('#loading-state'),
-  empty: document.querySelector('#empty-state'),
-  error: document.querySelector('#error-state'),
-  stale: document.querySelector('#stale-state'),
-  data: document.querySelector('#data-state')
-};
+const panels = Object.fromEntries(
+  [...document.querySelectorAll('[data-state]')].map((panel) => [panel.dataset.state, panel]),
+);
 
 function showState(state) {
   for (const [name, panel] of Object.entries(panels)) {
@@ -14,35 +10,21 @@ function showState(state) {
   }
 }
 
-function applyThemeColors() {
-  const heading = document.querySelector('.heading');
-  heading.style.color = getComputedStyle(document.documentElement).getPropertyValue('--brand-green').trim();
-}
-
-showState('loading');
-showState('data');
-applyThemeColors();
-
-const colorScheme = window.matchMedia('(prefers-color-scheme: dark)');
-if (typeof colorScheme.addEventListener === 'function') {
-  colorScheme.addEventListener('change', applyThemeColors);
-} else if (typeof colorScheme.addListener === 'function') {
-  colorScheme.addListener(applyThemeColors);
-}
-
-const themeObserver = new MutationObserver(applyThemeColors);
-themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+// Static widget: no external data is loaded. Keep the normal content visible after
+// the initial layout state, and allow the platform to deliver optional context.
+let latestInstrumentTicker = null;
 
 function initFdc3() {
   if (typeof window.fdc3 === 'undefined') return;
-
   try {
     window.fdc3.addContextListener('fdc3.instrument', (context) => {
       try {
-        // This heading is static and does not represent instrument context.
-        void context;
+        const ticker = context?.id?.ticker;
+        if (typeof ticker === 'string' && ticker.trim().length > 0) {
+          latestInstrumentTicker = ticker.trim();
+        }
       } catch {
-        // Preserve widget availability if context handling fails.
+        // Ignore malformed context; the static widget remains usable.
       }
     });
   } catch {
@@ -50,4 +32,18 @@ function initFdc3() {
   }
 }
 
+showState('loading');
 initFdc3();
+showState('data');
+
+// CSS variables recalculate automatically; these listeners ensure the document's
+// native color-scheme hint stays aligned with platform and OS theme changes.
+function syncColorScheme() {
+  document.documentElement.style.colorScheme = getComputedStyle(document.documentElement).colorScheme;
+}
+
+const themeObserver = new MutationObserver(syncColorScheme);
+themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+const colorSchemeQuery = window.matchMedia('(prefers-color-scheme: dark)');
+colorSchemeQuery.addEventListener('change', syncColorScheme);
